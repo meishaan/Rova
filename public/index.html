@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rova — by OneMetric</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --lavender: #9B6EEA;
+    --lavender-dim: rgba(155,110,234,0.15);
+    --lavender-glow: rgba(155,110,234,0.35);
+    --lavender-soft: rgba(155,110,234,0.08);
+    --bg: #0A0A0F;
+    --bg-card: rgba(255,255,255,0.04);
+    --bg-card-hover: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(155,110,234,0.4);
+    --text-primary: #F0EEF8;
+    --text-secondary: rgba(240,238,248,0.5);
+    --text-muted: rgba(240,238,248,0.3);
+    --status-built: #5EEAD4;
+    --status-draft: #FBB040;
+    --status-progress: #9B6EEA;
+    --status-review: #F87171;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-xl: 32px;
+  }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--text-primary); font-family: var(--font-body); font-size: 14px; line-height: 1.6; overflow-x: hidden; }
+
+  /* Background */
+  .bg-scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.18; animation: blobDrift 18s ease-in-out infinite alternate; }
+  .blob-1 { width:600px;height:600px;background:radial-gradient(circle,#9B6EEA,#6B3FBA);top:-150px;left:-100px;animation-duration:20s; }
+  .blob-2 { width:400px;height:400px;background:radial-gradient(circle,#7B4FCA,#4A2A8A);bottom:-100px;right:-80px;animation-duration:15s;animation-delay:-7s;opacity:.12; }
+  .blob-3 { width:250px;height:250px;background:radial-gradient(circle,#BF9EF5,#9B6EEA);top:45%;left:55%;animation-duration:25s;animation-delay:-12s;opacity:.08; }
+  .grid-overlay { position:absolute;inset:0;background-image:linear-gradient(rgba(155,110,234,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(155,110,234,.04) 1px,transparent 1px);background-size:60px 60px; }
+  @keyframes blobDrift { 0%{transform:translate(0,0) scale(1)} 33%{transform:translate(30px,-20px) scale(1.05)} 66%{transform:translate(-15px,25px) scale(.97)} 100%{transform:translate(20px,10px) scale(1.02)} }
+
+  /* Layout */
+  .app { position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column; }
+
+  /* Navbar */
+  .navbar { display:flex;align-items:center;justify-content:space-between;padding:15px 40px;border-bottom:1px solid var(--border);backdrop-filter:blur(12px);background:rgba(10,10,15,.6);position:sticky;top:0;z-index:100; }
+  .navbar-brand { display:flex;align-items:center;gap:16px; }
+  .brand-divider { width:1px;height:22px;background:var(--border); }
+  .rova-brand { display:flex;align-items:center;gap:8px; }
+  .rova-icon { width:28px;height:28px;background:linear-gradient(135deg,#9B6EEA,#6B3FBA);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 0 16px rgba(155,110,234,.4); }
+  .rova-name { font-family:var(--font-display);font-size:17px;font-weight:700;letter-spacing:-.3px;color:var(--text-primary); }
+  .navbar-right { display:flex;align-items:center;gap:14px; }
+  .nav-pill { padding:5px 13px;border-radius:20px;border:1px solid var(--border);font-size:11px;color:var(--text-secondary);background:var(--bg-card);cursor:pointer;transition:all .2s;font-family:var(--font-body); }
+  .nav-pill:hover { border-color:var(--border-hover);color:var(--text-primary); }
+  .nav-dot { width:7px;height:7px;border-radius:50%;background:var(--status-built);box-shadow:0 0 8px var(--status-built);animation:pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.85)} }
+
+  /* Hero */
+  .hero { padding:56px 40px 0;max-width:1200px;margin:0 auto;width:100%; }
+  .hero-label { display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:20px;border:1px solid var(--lavender-glow);background:var(--lavender-soft);font-size:11px;color:var(--lavender);letter-spacing:.8px;text-transform:uppercase;margin-bottom:18px;font-weight:500; }
+  .hero-title { font-family:var(--font-display);font-size:clamp(30px,5vw,50px);font-weight:800;line-height:1.1;letter-spacing:-1.5px;margin-bottom:12px; }
+  .hero-title .accent { background:linear-gradient(135deg,#BF9EF5,#9B6EEA);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+  .hero-sub { color:var(--text-secondary);font-size:15px;font-weight:300;max-width:480px;margin-bottom:32px; }
+
+  /* Home Input */
+  .chat-input-wrapper { position:relative;max-width:680px;margin-bottom:14px; }
+  .chat-input-box { width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius-lg);padding:17px 58px 17px 22px;font-family:var(--font-body);font-size:14px;color:var(--text-primary);outline:none;transition:all .3s;resize:none;min-height:56px;max-height:140px;line-height:1.5;backdrop-filter:blur(10px); }
+  .chat-input-box::placeholder { color:var(--text-muted);font-weight:300; }
+  .chat-input-box:focus { border-color:var(--lavender);background:rgba(155,110,234,.06);box-shadow:0 0 0 3px rgba(155,110,234,.12),0 0 30px rgba(155,110,234,.08); }
+  .chat-send-btn { position:absolute;right:11px;bottom:11px;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#9B6EEA,#7B4FCA);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;box-shadow:0 4px 16px rgba(155,110,234,.35); }
+  .chat-send-btn:hover { transform:scale(1.06);box-shadow:0 6px 20px rgba(155,110,234,.5); }
+  .chat-send-btn svg { width:15px;height:15px;fill:white; }
+  .input-hint { font-size:11px;color:var(--text-muted);padding-left:4px; }
+  .input-hint span { color:var(--lavender);opacity:.7; }
+
+  /* History */
+  .history-section { padding:44px 40px 40px;max-width:1200px;margin:0 auto;width:100%; }
+  .section-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:24px; }
+  .section-title { font-family:var(--font-display);font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-muted); }
+  .section-count { font-size:11px;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);padding:3px 10px;border-radius:20px; }
+
+  /* Cards */
+  .cards-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px; }
+  .client-card { background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden; }
+  .client-card::before { content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(155,110,234,.4),transparent);opacity:0;transition:opacity .3s; }
+  .client-card:hover { background:var(--bg-card-hover);border-color:var(--border-hover);transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,.3); }
+  .client-card:hover::before { opacity:1; }
+  .card-top { display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px; }
+  .client-avatar { width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--lavender-dim),rgba(107,63,186,.2));border:1px solid var(--lavender-glow);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:15px;color:var(--lavender);flex-shrink:0; }
+  .status-badge { padding:4px 10px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase; }
+  .status-built { background:rgba(94,234,212,.12);color:var(--status-built);border:1px solid rgba(94,234,212,.25); }
+  .status-progress { background:rgba(155,110,234,.12);color:var(--status-progress);border:1px solid rgba(155,110,234,.25); }
+  .status-review { background:rgba(248,113,113,.12);color:var(--status-review);border:1px solid rgba(248,113,113,.25); }
+  .card-client-name { font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--text-primary);margin-bottom:3px;letter-spacing:-.3px; }
+  .card-website { font-size:12px;color:var(--lavender);opacity:.7;margin-bottom:14px; }
+  .card-meta { display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap; }
+  .meta-item { display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-muted); }
+  .meta-dot { width:4px;height:4px;border-radius:50%;background:var(--lavender);opacity:.5; }
+  .card-summary-chips { display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px; }
+  .chip { padding:3px 9px;border-radius:6px;font-size:10px;color:var(--text-secondary);background:rgba(255,255,255,.05);border:1px solid var(--border);font-weight:500; }
+  .card-footer { display:flex;align-items:center;justify-content:space-between;padding-top:15px;border-top:1px solid var(--border); }
+  .card-date { font-size:11px;color:var(--text-muted); }
+  .card-actions { display:flex;gap:8px; }
+  .card-action-btn { padding:5px 12px;border-radius:8px;font-size:11px;font-family:var(--font-body);font-weight:500;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text-secondary);transition:all .2s; }
+  .card-action-btn:hover { border-color:var(--lavender);color:var(--lavender);background:var(--lavender-soft); }
+  .card-action-btn.primary { background:var(--lavender-dim);border-color:var(--lavender-glow);color:var(--lavender); }
+  .card-action-btn.primary:hover { background:rgba(155,110,234,.25); }
+
+  /* Footer */
+  .app-footer { margin-top:auto;padding:24px 40px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:10px; }
+  .footer-text { font-size:11px;color:var(--text-muted);letter-spacing:.3px; }
+  .footer-logo { display:flex;align-items:center;gap:0;opacity:.55;transition:opacity .2s;cursor:pointer; }
+  .footer-logo:hover { opacity:.85; }
+
+  /* Modals */
+  .modal-overlay { position:fixed;inset:0;background:rgba(5,5,10,.85);backdrop-filter:blur(16px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s ease; }
+  .modal-box { background:rgba(18,16,28,.97);border:1px solid rgba(155,110,234,.25);border-radius:var(--radius-xl);padding:36px;max-width:460px;width:100%;box-shadow:0 40px 80px rgba(0,0,0,.6);animation:slideUp .3s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden; }
+  .modal-box::before { content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:200px;height:1px;background:linear-gradient(90deg,transparent,rgba(155,110,234,.6),transparent); }
+  .modal-icon { width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,rgba(155,110,234,.2),rgba(107,63,186,.15));border:1px solid rgba(155,110,234,.3);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:18px; }
+  .modal-title { font-family:var(--font-display);font-size:21px;font-weight:700;color:var(--text-primary);margin-bottom:7px;letter-spacing:-.5px; }
+  .modal-sub { font-size:13px;color:var(--text-secondary);margin-bottom:24px;line-height:1.6;font-weight:300; }
+  .modal-sub strong { color:var(--lavender);font-weight:500; }
+  .modal-options { display:flex;flex-direction:column;gap:10px;margin-bottom:16px; }
+  .modal-option { padding:15px 18px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg-card);cursor:pointer;transition:all .2s;text-align:left; }
+  .modal-option:hover { border-color:var(--lavender);background:var(--lavender-soft);transform:translateX(4px); }
+  .modal-option-title { font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:3px; }
+  .modal-option-sub { font-size:11px;color:var(--text-muted);font-weight:300; }
+  .modal-cancel { width:100%;padding:10px;background:transparent;border:none;color:var(--text-muted);font-family:var(--font-body);font-size:12px;cursor:pointer;transition:color .2s; }
+  .modal-cancel:hover { color:var(--text-secondary); }
+  .board-name-label { font-size:11px;color:var(--text-muted);margin-bottom:8px;display:block;letter-spacing:.3px;text-transform:uppercase; }
+  .board-name-input { width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 16px;font-family:var(--font-body);font-size:14px;color:var(--text-primary);outline:none;transition:all .3s;margin-bottom:16px; }
+  .board-name-input:focus { border-color:var(--lavender);background:rgba(155,110,234,.06);box-shadow:0 0 0 3px rgba(155,110,234,.12); }
+  .modal-cta { width:100%;padding:13px;border-radius:12px;background:linear-gradient(135deg,#9B6EEA,#7B4FCA);border:none;color:white;font-family:var(--font-display);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(155,110,234,.35);margin-bottom:10px; }
+  .modal-cta:hover { box-shadow:0 6px 22px rgba(155,110,234,.5);transform:translateY(-1px); }
+
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes slideUp { from{opacity:0;transform:translateY(20px) scale(.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+
+  /* Chat */
+  .chat-overlay { position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:rgba(8,7,14,.97);backdrop-filter:blur(20px);animation:fadeIn .25s ease; }
+  .chat-topbar { display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);backdrop-filter:blur(12px);background:rgba(10,10,15,.5);flex-shrink:0; }
+  .chat-client-info { display:flex;align-items:center;gap:14px; }
+  .chat-avatar { width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--lavender-dim),rgba(107,63,186,.2));border:1px solid var(--lavender-glow);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:13px;color:var(--lavender); }
+  .chat-client-name { font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text-primary);letter-spacing:-.3px; }
+  .chat-board-label { font-size:11px;color:var(--text-muted);margin-top:1px; }
+  .rova-indicator { display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:20px;background:var(--lavender-soft);border:1px solid var(--lavender-glow);font-size:12px;color:var(--lavender);font-weight:500; }
+  .rova-dot { width:6px;height:6px;border-radius:50%;background:var(--lavender);animation:pulse 1.5s ease-in-out infinite;box-shadow:0 0 6px var(--lavender); }
+  .chat-topbar-actions { display:flex;gap:10px; }
+  .topbar-btn { padding:7px 14px;border-radius:8px;font-size:12px;font-family:var(--font-body);border:1px solid var(--border);background:transparent;color:var(--text-secondary);cursor:pointer;transition:all .2s; }
+  .topbar-btn:hover { border-color:var(--border-hover);color:var(--text-primary); }
+  .topbar-btn.danger:hover { border-color:rgba(248,113,113,.4);color:var(--status-review); }
+  .chat-body { flex:1;overflow-y:auto;padding:32px;display:flex;flex-direction:column;gap:20px;max-width:800px;width:100%;margin:0 auto;scroll-behavior:smooth; }
+  .chat-body::-webkit-scrollbar { width:4px; }
+  .chat-body::-webkit-scrollbar-thumb { background:var(--lavender-dim);border-radius:2px; }
+  .message { display:flex;gap:12px;animation:msgIn .3s cubic-bezier(.34,1.4,.64,1); }
+  .message.user { flex-direction:row-reverse; }
+  @keyframes msgIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .msg-avatar { width:32px;height:32px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--font-display); }
+  .msg-avatar.rova { background:linear-gradient(135deg,#9B6EEA,#6B3FBA);color:white;box-shadow:0 4px 12px rgba(155,110,234,.4); }
+  .msg-avatar.user { background:rgba(255,255,255,.08);border:1px solid var(--border);color:var(--text-secondary); }
+  .msg-bubble { max-width:75%;padding:13px 17px;border-radius:16px;font-size:13.5px;line-height:1.65; }
+  .message.rova .msg-bubble { background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--text-primary);border-radius:4px 16px 16px 16px; }
+  .message.user .msg-bubble { background:linear-gradient(135deg,rgba(155,110,234,.2),rgba(107,63,186,.15));border:1px solid rgba(155,110,234,.25);color:var(--text-primary);border-radius:16px 4px 16px 16px; }
+  .msg-time { font-size:10px;color:var(--text-muted);margin-top:5px;padding:0 4px; }
+  .message.user .msg-time { text-align:right; }
+  .typing-indicator { display:flex;gap:5px;align-items:center;padding:14px 17px; }
+  .typing-dot { width:7px;height:7px;border-radius:50%;background:var(--lavender);opacity:.5;animation:typingBounce 1.2s ease-in-out infinite; }
+  .typing-dot:nth-child(2){animation-delay:.2s} .typing-dot:nth-child(3){animation-delay:.4s}
+  @keyframes typingBounce { 0%,80%,100%{transform:translateY(0);opacity:.4} 40%{transform:translateY(-6px);opacity:1} }
+  .chat-footer { padding:18px 32px;border-top:1px solid var(--border);background:rgba(10,10,15,.5);backdrop-filter:blur(12px);flex-shrink:0; }
+  .chat-footer-inner { max-width:800px;margin:0 auto;position:relative; }
+  .chat-input-field { width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:13px 50px 13px 18px;font-family:var(--font-body);font-size:14px;color:var(--text-primary);outline:none;transition:all .3s;resize:none;min-height:50px;max-height:120px;line-height:1.5; }
+  .chat-input-field::placeholder { color:var(--text-muted); }
+  .chat-input-field:focus { border-color:rgba(155,110,234,.5);background:rgba(155,110,234,.05);box-shadow:0 0 0 3px rgba(155,110,234,.1); }
+  .chat-submit { position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#9B6EEA,#7B4FCA);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;box-shadow:0 3px 12px rgba(155,110,234,.4); }
+  .chat-submit:hover { transform:scale(1.05);box-shadow:0 5px 16px rgba(155,110,234,.55); }
+  .chat-submit svg { width:14px;height:14px;fill:white; }
+</style>
+</head>
+<body>
+
+<div class="bg-scene">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="grid-overlay"></div>
+</div>
+
+<div class="app">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <!-- OneMetric wordmark SVG (dark-adapted: white text + purple dot) -->
+      <svg viewBox="0 0 232 34" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:26px;width:auto;">
+        <text x="0" y="26" font-family="'DM Sans',sans-serif" font-weight="300" font-size="28" fill="#F0EEF8" letter-spacing="-0.5">One</text>
+        <text x="62" y="26" font-family="'DM Sans',sans-serif" font-weight="700" font-size="28" fill="#F0EEF8" letter-spacing="-0.5">Metric</text>
+        <circle cx="225" cy="24" r="5.5" fill="#9B6EEA"/>
+      </svg>
+
+      <div class="brand-divider"></div>
+
+      <div class="rova-brand">
+        <div class="rova-icon">✦</div>
+        <span class="rova-name">Rova</span>
+      </div>
+    </div>
+    <div class="navbar-right">
+      <div class="nav-dot"></div>
+      <button class="nav-pill">Miro Connected</button>
+      <button class="nav-pill">Settings</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-label"><span>✦</span> CRM Journey Architect</div>
+    <h1 class="hero-title">Map every journey.<br><span class="accent">Build it on Miro.</span></h1>
+    <p class="hero-sub">Drop a client's website and Rova will guide you through their HubSpot blueprint — section by section.</p>
+    <div class="chat-input-wrapper">
+      <textarea class="chat-input-box" id="mainInput" placeholder="Paste a client website (e.g. acme.com) to start building..." rows="1"></textarea>
+      <button class="chat-send-btn" onclick="handleStart()">
+        <svg viewBox="0 0 24 24"><path d="M2 21L23 12 2 3v7l15 2-15 2v7z"/></svg>
+      </button>
+    </div>
+    <p class="input-hint"><span>↵ Enter</span> to start &nbsp;·&nbsp; Rova detects if this client exists</p>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="history-section">
+    <div class="section-header">
+      <span class="section-title">Past Blueprints</span>
+      <span class="section-count">3 clients</span>
+    </div>
+    <div class="cards-grid">
+
+      <!-- Taurex -->
+      <div class="client-card" onclick="cardClick('Taurex','taurex.com','Built','Taurex Main Board','FX / Trading')">
+        <div class="card-top">
+          <div class="client-avatar">TX</div>
+          <span class="status-badge status-built">Built</span>
+        </div>
+        <div class="card-client-name">Taurex</div>
+        <div class="card-website">taurex.com</div>
+        <div class="card-meta">
+          <span class="meta-item"><span class="meta-dot"></span>FX / Trading</span>
+          <span class="meta-item"><span class="meta-dot"></span>HubSpot</span>
+          <span class="meta-item"><span class="meta-dot"></span>3 entry points</span>
+        </div>
+        <div class="card-summary-chips">
+          <span class="chip">Lead Pipeline</span>
+          <span class="chip">Deal Pipeline</span>
+          <span class="chip">Closed Won/Lost</span>
+          <span class="chip">38 nodes</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-date">Mar 28, 2026</span>
+          <div class="card-actions">
+            <button class="card-action-btn" onclick="event.stopPropagation()">Open Miro</button>
+            <button class="card-action-btn primary" onclick="event.stopPropagation();cardClick('Taurex','taurex.com','Built','Taurex Main Board','FX / Trading')">Continue</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Century Business Finance -->
+      <div class="client-card" onclick="cardClick('Century Business Finance','centurybf.com','In Progress','Century BF Board 1','Finance')">
+        <div class="card-top">
+          <div class="client-avatar">CB</div>
+          <span class="status-badge status-progress">In Progress</span>
+        </div>
+        <div class="card-client-name">Century Business Finance</div>
+        <div class="card-website">centurybf.com</div>
+        <div class="card-meta">
+          <span class="meta-item"><span class="meta-dot"></span>Finance</span>
+          <span class="meta-item"><span class="meta-dot"></span>HubSpot</span>
+          <span class="meta-item"><span class="meta-dot"></span>2 entry points</span>
+        </div>
+        <div class="card-summary-chips">
+          <span class="chip">Lead Pipeline</span>
+          <span class="chip">Sections 0–5 done</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-date">Apr 01, 2026</span>
+          <div class="card-actions">
+            <button class="card-action-btn" onclick="event.stopPropagation()">Open Miro</button>
+            <button class="card-action-btn primary" onclick="event.stopPropagation();cardClick('Century Business Finance','centurybf.com','In Progress','Century BF Board 1','Finance')">Resume</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fortay -->
+      <div class="client-card" onclick="cardClick('Fortay','fortay.com','Needs Review','Fortay Blueprint','HR Tech')">
+        <div class="card-top">
+          <div class="client-avatar">FT</div>
+          <span class="status-badge status-review">Needs Review</span>
+        </div>
+        <div class="card-client-name">Fortay</div>
+        <div class="card-website">fortay.com</div>
+        <div class="card-meta">
+          <span class="meta-item"><span class="meta-dot"></span>HR Tech</span>
+          <span class="meta-item"><span class="meta-dot"></span>HubSpot</span>
+          <span class="meta-item"><span class="meta-dot"></span>4 entry points</span>
+        </div>
+        <div class="card-summary-chips">
+          <span class="chip">Lead Pipeline</span>
+          <span class="chip">Deal Pipeline</span>
+          <span class="chip">Open questions</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-date">Mar 15, 2026</span>
+          <div class="card-actions">
+            <button class="card-action-btn" onclick="event.stopPropagation()">Open Miro</button>
+            <button class="card-action-btn primary" onclick="event.stopPropagation();cardClick('Fortay','fortay.com','Needs Review','Fortay Blueprint','HR Tech')">Review</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    <span class="footer-text">Rova is powered by</span>
+    <div class="footer-logo">
+      <svg viewBox="0 0 200 28" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:17px;width:auto;">
+        <text x="0" y="21" font-family="'DM Sans',sans-serif" font-weight="300" font-size="22" fill="#F0EEF8" letter-spacing="-0.3">One</text>
+        <text x="50" y="21" font-family="'DM Sans',sans-serif" font-weight="700" font-size="22" fill="#F0EEF8" letter-spacing="-0.3">Metric</text>
+        <circle cx="191" cy="19" r="4.5" fill="#9B6EEA"/>
+      </svg>
+    </div>
+    <span class="footer-text" style="color:rgba(240,238,248,0.18);">· onemetric.io</span>
+  </footer>
+
+</div>
+
+<!-- MODAL 1: Returning client -->
+<div class="modal-overlay" id="returningModal" style="display:none;" onclick="overlayClose(event,'returningModal')">
+  <div class="modal-box">
+    <div class="modal-icon">🔄</div>
+    <h2 class="modal-title">We know this client</h2>
+    <p class="modal-sub"><strong id="modalClientName">Taurex</strong> already has a blueprint. What would you like to do?</p>
+    <div class="modal-options">
+      <button class="modal-option" onclick="chooseContinue()">
+        <div class="modal-option-title">↗ Continue on existing board</div>
+        <div class="modal-option-sub" id="existingBoardSub">Taurex Main Board</div>
+      </button>
+      <button class="modal-option" onclick="chooseNewBoard()">
+        <div class="modal-option-title">＋ Start a fresh board</div>
+        <div class="modal-option-sub">Create a brand new Miro board for this client</div>
+      </button>
+    </div>
+    <button class="modal-cancel" onclick="closeModal('returningModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- MODAL 2: New board name -->
+<div class="modal-overlay" id="newBoardModal" style="display:none;" onclick="overlayClose(event,'newBoardModal')">
+  <div class="modal-box">
+    <div class="modal-icon">✦</div>
+    <h2 class="modal-title">Name this board</h2>
+    <p class="modal-sub">Give this new session a name — it'll appear in your blueprint history.</p>
+    <label class="board-name-label">Board name</label>
+    <input class="board-name-input" id="boardNameInput" type="text" placeholder="e.g. Taurex Board 2" />
+    <button class="modal-cta" onclick="confirmNewBoard()">Continue with this name →</button>
+    <button class="modal-cancel" onclick="closeModal('newBoardModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- CHAT WINDOW -->
+<div class="chat-overlay" id="chatOverlay" style="display:none;">
+  <div class="chat-topbar">
+    <div class="chat-client-info">
+      <div class="chat-avatar" id="chatAvatar">TX</div>
+      <div>
+        <div class="chat-client-name" id="chatClientName">Taurex</div>
+        <div class="chat-board-label" id="chatBoardLabel">Taurex Main Board</div>
+      </div>
+    </div>
+    <div class="rova-indicator">
+      <div class="rova-dot"></div>
+      Rova is listening
+    </div>
+    <div class="chat-topbar-actions">
+      <button class="topbar-btn">Export Brief</button>
+      <button class="topbar-btn">Open Miro ↗</button>
+      <button class="topbar-btn danger" onclick="closeChat()">← Back</button>
+    </div>
+  </div>
+
+  <div class="chat-body" id="chatBody">
+    <div class="message rova" id="typingMsg" style="display:none;">
+      <div class="msg-avatar rova">R</div>
+      <div class="msg-bubble">
+        <div class="typing-indicator">
+          <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-footer">
+    <div class="chat-footer-inner">
+      <textarea class="chat-input-field" id="chatInputField" placeholder="Reply to Rova..." rows="1" onkeydown="handleChatKey(event)"></textarea>
+      <button class="chat-submit" onclick="sendChatMessage()">
+        <svg viewBox="0 0 24 24"><path d="M2 21L23 12 2 3v7l15 2-15 2v7z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Data (swap with Supabase) ──
+  const clientHistory = [
+    { name:'Taurex',                   website:'taurex.com',    boardName:'Taurex Main Board',  status:'Built' },
+    { name:'Century Business Finance', website:'centurybf.com', boardName:'Century BF Board 1', status:'In Progress' },
+    { name:'Fortay',                   website:'fortay.com',    boardName:'Fortay Blueprint',   status:'Needs Review' },
+  ];
+
+  let _cur = {};
+
+  // ── Helpers ──
+  function getInitials(n) { return n.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase(); }
+  function normalize(u) { return u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').toLowerCase().trim(); }
+  function findClient(input) {
+    const n = normalize(input);
+    return clientHistory.find(c => normalize(c.website)===n || normalize(c.website).includes(n) || n.includes(normalize(c.website)));
+  }
+  function nextBoardName(clientName) {
+    const count = clientHistory.filter(c=>c.name===clientName).length;
+    return `${clientName} Board ${count+1}`;
+  }
+
+  // ── Home input ──
+  const mainInput = document.getElementById('mainInput');
+  mainInput.addEventListener('keydown', function(e) {
+    if (e.key==='Enter'&&!e.shiftKey){e.preventDefault();handleStart();}
+    this.style.height='auto';
+    this.style.height=Math.min(this.scrollHeight,140)+'px';
+  });
+
+  function handleStart() {
+    const val = mainInput.value.trim();
+    if (!val) return;
+    const existing = findClient(val);
+    if (existing) {
+      showReturningModal(existing);
+    } else {
+      // New client — infer name, open chat directly
+      const raw = normalize(val).split('.')[0].replace(/^www/,'').replace(/^-/,'');
+      const clientName = raw.charAt(0).toUpperCase()+raw.slice(1);
+      openChat(clientName, val, `${clientName} Board 1`, true);
+    }
+  }
+
+  // ── Card click: ALWAYS show modal first ──
+  function cardClick(name, website, status, boardName, industry) {
+    showReturningModal({ name, website, boardName, status });
+  }
+
+  // ── Returning modal ──
+  function showReturningModal(client) {
+    _cur = { ...client };
+    document.getElementById('modalClientName').textContent = client.name;
+    document.getElementById('existingBoardSub').textContent = `Continue on: ${client.boardName}`;
+    openModal('returningModal');
+  }
+
+  function chooseContinue() {
+    closeModal('returningModal');
+    openChat(_cur.name, _cur.website, _cur.boardName, false);
+  }
+
+  function chooseNewBoard() {
+    closeModal('returningModal');
+    document.getElementById('boardNameInput').value = nextBoardName(_cur.name);
+    openModal('newBoardModal');
+    setTimeout(()=>document.getElementById('boardNameInput').focus(),80);
+  }
+
+  function confirmNewBoard() {
+    const name = document.getElementById('boardNameInput').value.trim();
+    if (!name) return;
+    closeModal('newBoardModal');
+    openChat(_cur.name, _cur.website, name, true);
+  }
+
+  document.getElementById('boardNameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') confirmNewBoard(); });
+
+  // ── Modal utils ──
+  function openModal(id) { document.getElementById(id).style.display='flex'; }
+  function closeModal(id) { document.getElementById(id).style.display='none'; }
+  function overlayClose(e,id) { if(e.target===document.getElementById(id)) closeModal(id); }
+
+  // ── Chat ──
+  function openChat(clientName, website, boardName, isNew) {
+    document.getElementById('chatAvatar').textContent = getInitials(clientName);
+    document.getElementById('chatClientName').textContent = clientName;
+    document.getElementById('chatBoardLabel').textContent = boardName;
+    document.getElementById('chatOverlay').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    // Clear old messages (keep typing indicator)
+    const body = document.getElementById('chatBody');
+    [...body.children].forEach(el=>{ if(el.id!=='typingMsg') el.remove(); });
+
+    const greeting = isNew
+      ? `Hey 👋 I'm <strong>Rova</strong>. Starting fresh — <strong>${boardName}</strong>.<br><br>Let's begin. What does <strong>${clientName}</strong> do, and what's their primary lead source?`
+      : `Welcome back 👋 Resuming <strong>${boardName}</strong>.<br><br>I've got the last session loaded. Want to pick up where we left off, or jump to a specific section?`;
+
+    prependMessage('rova', 'R', greeting);
+    document.getElementById('chatInputField').focus();
+  }
+
+  function prependMessage(role, avatarText, html) {
+    const body = document.getElementById('chatBody');
+    const typing = document.getElementById('typingMsg');
+    const el = document.createElement('div');
+    el.className = `message ${role}`;
+    const now = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    const bubbleClass = role==='rova'?'rova':'user';
+    el.innerHTML = `
+      <div class="msg-avatar ${bubbleClass}">${avatarText}</div>
+      <div>
+        <div class="msg-bubble">${html}</div>
+        <div class="msg-time">${now}</div>
+      </div>`;
+    body.insertBefore(el, typing);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function closeChat() {
+    document.getElementById('chatOverlay').style.display='none';
+    document.body.style.overflow='';
+    mainInput.value='';
+    mainInput.style.height='auto';
+  }
+
+  function handleChatKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChatMessage();} }
+
+  document.getElementById('chatInputField').addEventListener('input',function(){
+    this.style.height='auto';
+    this.style.height=Math.min(this.scrollHeight,120)+'px';
+  });
+
+  function sendChatMessage() {
+    const field = document.getElementById('chatInputField');
+    const val = field.value.trim();
+    if (!val) return;
+    const clientName = document.getElementById('chatClientName').textContent;
+
+    prependMessage('user','Y',val);
+    field.value='';
+    field.style.height='auto';
+
+    const typing = document.getElementById('typingMsg');
+    typing.style.display='flex';
+    document.getElementById('chatBody').scrollTop=99999;
+
+    // Mock Rova reply — replace with Anthropic API call in useChat.js
+    setTimeout(()=>{
+      typing.style.display='none';
+      prependMessage('rova','R',`Got it. What are the main entry points for <strong>${clientName}</strong>? For example: demo requests, inbound calls, referrals, ads?`);
+    }, 1400);
+  }
+</script>
+</body>
+</html>
